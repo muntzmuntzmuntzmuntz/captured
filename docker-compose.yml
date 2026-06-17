@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: captured-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: captured_db
+      POSTGRES_USER: captured_user
+      POSTGRES_PASSWORD: captured_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - captured_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  captured_postgres_data:

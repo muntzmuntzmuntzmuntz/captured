@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  PHOTOGRAPHER
+  CUSTOMER
+}
+
+enum EventStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  ARCHIVED
+}
+
+enum PhotoStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id             String        @id @default(uuid()) @db.Uuid
+  email          String        @unique
+  passwordHash   String
+  role           UserRole
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  uploadedPhotos Photo[]
+  orders         Order[]
+  photoAccess    PhotoAccess[]
+}
+
+model Event {
+  id        String       @id @default(uuid()) @db.Uuid
+  title     String
+  slug      String       @unique
+  eventDate DateTime?
+  location  String?
+  status    EventStatus
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  photos    Photo[]
+  orders    Order[]
+}
+
+model Photo {
+  id             String        @id @default(uuid()) @db.Uuid
+  eventId        String        @db.Uuid
+  uploadedById   String        @db.Uuid
+  title          String?
+  price          Int
+  originalKey    String
+  watermarkedKey String?
+  thumbnailKey   String?
+  status         PhotoStatus
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  event          Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  uploadedBy     User          @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  orderItems     OrderItem[]
+  photoAccess    PhotoAccess[]
+}
+
+model Order {
+  id                String        @id @default(uuid()) @db.Uuid
+  customerId        String        @db.Uuid
+  eventId           String        @db.Uuid
+  amount            Int
+  status            OrderStatus
+  checkoutSessionId String?
+  paymentId         String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  customer          User          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event             Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orderItems        OrderItem[]
+  photoAccess       PhotoAccess[]
+}
+
+model OrderItem {
+  id      String @id @default(uuid()) @db.Uuid
+  orderId String @db.Uuid
+  photoId String @db.Uuid
+  price   Int
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  photo   Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
+}
+
+model PhotoAccess {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @db.Uuid
+  photoId    String   @db.Uuid
+  orderId    String   @db.Uuid
+  createdAt  DateTime @default(now())
+  customer   User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  photo      Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, photoId])
+}

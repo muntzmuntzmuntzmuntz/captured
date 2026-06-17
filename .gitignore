@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.angular/
+.nestjs/
+.DS_Store
+coverage/
+apps/api/.env
+apps/api/prisma/dev.db
+apps/api/generated/

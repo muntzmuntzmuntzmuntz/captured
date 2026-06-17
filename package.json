@@ -1,0 +1,21 @@
+{
+  "name": "captured",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:web": "npm run build --workspace @captured/web",
+    "build:api": "npm run build --workspace @captured/api",
+    "build": "npm run build:web && npm run build:api",
+    "start:web": "npm run start --workspace @captured/web",
+    "start:api": "npm run start:dev --workspace @captured/api",
+    "prisma:generate": "npm run prisma:generate --workspace @captured/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @captured/api"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  }
+}
